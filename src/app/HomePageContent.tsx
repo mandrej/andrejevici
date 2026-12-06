@@ -104,7 +104,7 @@ export default function HomePage() {
 
         {/* Top photographers — same chip style as the nick filter in GlobalSearch */}
         {user && nicks.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2 mt-2 mx-8">
+          <div className="flex flex-wrap justify-center gap-2 mt-4 mx-8">
             {nicks.map((nick) => (
               <AppChip
                 key={nick}
