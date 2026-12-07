@@ -47,7 +47,7 @@ The App Router contains:
 - `/401` — unauthorized page.
 - `not-found` — not-found handling.
 
-`src/app/ClientProviders.tsx` wraps the app in `ThemeProvider` and dynamically imports `AppInitializer` and `AppToast` so their client bundles never block the initial shell. `AppInitializer` resets client state, loads counters and bucket totals, observes Firebase authentication and the signed-in `User` document, defers FCM foreground message setup until the page is idle (via `requestIdleCallback` and a dynamic `import('@/messaging')`), subscribes to the latest record, and registers `/sw.js` in production or when PWA development is enabled.
+`src/app/ClientProviders.tsx` wraps the app in `ThemeProvider`, statically mounts `AppToast` (the Sonner `<Toaster>`), and dynamically imports `AppInitializer` so its client bundle never blocks the initial shell. The toast viewport is mounted eagerly because Sonner only delivers toasts created after `<Toaster>` mounts, and `AppInitializer` can raise one from its first effects. `AppInitializer` resets client state, loads counters and bucket totals, observes Firebase authentication and the signed-in `User` document, defers FCM foreground message setup until the page is idle (via `requestIdleCallback` and a dynamic `import('@/messaging')`), subscribes to the latest record, and registers `/sw.js` in production or when PWA development is enabled.
 
 ### Stores
 
@@ -57,8 +57,9 @@ Each store has a barrel file and a subdirectory with slice creators, `types.ts`,
 - `userStore` → `user/`: `createAuthSlice`, `createNotificationsSlice`, `createUsersAdminSlice`.
 - `valuesStore` → `values/`: `createCountersSlice`, `createValuesSlice`, `selectors.ts`.
 - `bucketStore` → `bucket/`: `createBucketSlice`.
-- `toastStore` → `toast/`: `createToastSlice`.
 - `transferStore` → `transfer/`: `createTransferSlice`, `selectors.ts`, plus the injected `upload.ts` byte transfer. Ephemeral (no `persist`).
+
+`toastStore` is not Zustand: it maps the app's `NotifyOptions` onto Sonner (`toast.custom` with the `ToastCard` from `AppToast`), using `group` as the toast id and `timeout: 0` as an infinite duration.
 
 Use selector hooks for React components, for example `useUserStore((state) => state.user)`. For derived values data, use the memoized selectors from `values/selectors.ts`.
 

@@ -131,15 +131,6 @@ export default function AdminPage() {
               action={<AppButton color="negative" label="Repair" onClick={handleRepairUsers} />}
             />
 
-            {/* Users Repair Card */}
-            <AdminCard
-              icon="group"
-              color="negative"
-              title="User Documents"
-              description="Move uid-keyed users onto their email key and drop legacy uid/id fields."
-              action={<AppButton color="negative" label="Repair" onClick={handleRepairUsers} />}
-            />
-
             {/* Mismatch Card */}
             <AdminCard
               icon="sync_problem"

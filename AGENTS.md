@@ -95,7 +95,7 @@ The production result is a static site in `dist/`. Firebase Hosting serves that 
 - `/401` — unauthorized page.
 - `not-found` — not-found handling.
 
-`src/app/layout.tsx` defines metadata, PWA links, icons, and the root `ClientProviders`. `ClientProviders` wraps the app in `ThemeProvider` from `next-themes` and dynamically imports `AppInitializer` and `AppToast` so their client bundles never block the shell from rendering. `AppInitializer` resets UI state, fetches bucket and counter values, observes Firebase Auth, listens to the signed-in user document, defers FCM foreground message setup until the page is idle (via `requestIdleCallback`), and subscribes to the latest record.
+`src/app/layout.tsx` defines metadata, PWA links, icons, and the root `ClientProviders`. `ClientProviders` wraps the app in `ThemeProvider` from `next-themes`, statically mounts `AppToast` (the Sonner `<Toaster>`), and dynamically imports `AppInitializer` so its client bundle never blocks the shell from rendering. Toasts are mounted in the shell rather than lazily because Sonner only delivers toasts created after its `<Toaster>` mounts, and `AppInitializer` can raise one on its first effects. `AppInitializer` resets UI state, fetches bucket and counter values, observes Firebase Auth, listens to the signed-in user document, defers FCM foreground message setup until the page is idle (via `requestIdleCallback`), and subscribes to the latest record.
 
 ### Components
 
@@ -113,8 +113,9 @@ Each store has a top-level barrel file and a subdirectory containing slice creat
 - `src/stores/userStore.ts` → `user/`: `createAuthSlice`, `createNotificationsSlice`, `createUsersAdminSlice`, `types.ts`.
 - `src/stores/valuesStore.ts` → `values/`: `createCountersSlice`, `createValuesSlice`, `selectors.ts`, `types.ts`.
 - `src/stores/bucketStore.ts` → `bucket/`: `createBucketSlice`, `types.ts`.
-- `src/stores/toastStore.ts` → `toast/`: `createToastSlice`, `types.ts`.
 - `src/stores/transferStore.ts` → `transfer/`: `createTransferSlice`, `selectors.ts`, `types.ts`, and `upload.ts` (the real byte transfer, kept separate so the store can be exercised with an injected fake). Ephemeral — no `persist` middleware, unlike `appStore`.
+
+`src/stores/toastStore.ts` is not a Zustand store: it adapts the app's `NotifyOptions` contract onto Sonner's imperative API, rendering `ToastCard` from `AppToast` through `toast.custom`. A truthy `group` becomes the Sonner toast id (updating instead of stacking) and `timeout: 0` maps to an infinite duration.
 
 `values/selectors.ts` exports memoized selectors (`selectTagsValues`, `selectModelValues`, `selectAllSuggestions`, etc.) that cache derived data and rebuild only when the underlying values reference changes.
 

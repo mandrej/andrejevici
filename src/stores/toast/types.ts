@@ -1,3 +1,7 @@
+/**
+ * Notification options understood by `notify()` in `@/stores/toastStore`, which renders them
+ * through Sonner.
+ */
 export interface NotifyOptions {
   type?: 'info' | 'warning' | 'positive' | 'negative' | 'ongoing' | 'external'
   message?: string
@@ -11,20 +15,3 @@ export interface NotifyOptions {
   position?: string
   actions?: Array<{ label?: string; icon?: string; color?: string; handler?: () => void }>
 }
-
-export interface Toast extends NotifyOptions {
-  id: number
-  _timer?: ReturnType<typeof setTimeout>
-  _textColor?: 'dark' | 'white'
-}
-
-export interface ToastSliceState {
-  toasts: Toast[]
-}
-
-export interface ToastSliceActions {
-  show: (options: NotifyOptions) => void
-  dismiss: (id: number) => void
-}
-
-export type ToastStore = ToastSliceState & ToastSliceActions
