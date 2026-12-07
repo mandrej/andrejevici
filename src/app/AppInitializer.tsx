@@ -11,6 +11,7 @@ import { auth } from '@/firebase'
 import { userCollection } from '@/helpers/collections'
 import type { MyUserType } from '@/helpers/models'
 import CONFIG from '@/config'
+import { watchForUpdate } from '@/helpers/swUpdate'
 import notify from '@/helpers/notify'
 
 interface AppInitializerProps {
@@ -29,51 +30,17 @@ const whenIdle = (task: () => void, timeout = 3000) => {
   }
 }
 
-const UPDATE_TOAST_GROUP = 'app-update'
-
-/**
- * A production deploy replaces `/sw.js`, but an already-registered worker keeps serving the
- * precached shell until every tab closes. Tell the user instead of letting them run stale code.
- * Fires at most once per page load: `controllerchange` also fires after the first install.
- */
-const watchForUpdate = () => {
-  if (!('serviceWorker' in navigator)) return
-
-  let announced = false
-  const hadController = Boolean(navigator.serviceWorker.controller)
-  const announce = () => {
-    if (announced) return
-    announced = true
-    notify({
-      group: UPDATE_TOAST_GROUP,
-      icon: 'sym_r_new_releases',
-      message: 'A new version is available.',
-      caption: 'Reload to get the latest version of the site.',
-      timeout: 0,
-      actions: [{ label: 'Reload', icon: 'sym_r_refresh', handler: () => window.location.reload() }],
-    })
-  }
-
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    // The very first install also claims the page; that is not an update.
-    if (hadController) announce()
-  })
-
-  navigator.serviceWorker.getRegistration().then((reg) => {
-    if (!reg) return
-    if (reg.waiting) announce()
-    reg.addEventListener('updatefound', () => {
-      const worker = reg.installing
-      if (!worker) return
-      worker.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && hadController) announce()
-      })
-    })
-  })
-
-  // Coming back online is the cheap moment to ask Firebase Hosting for a new worker.
-  window.addEventListener('online', () => {
-    void navigator.serviceWorker.getRegistration().then((reg) => reg?.update())
+/** Wires the extracted update watcher to the browser; see `@/helpers/swUpdate`. */
+const startUpdateWatcher = (): (() => void) | undefined => {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return
+  return watchForUpdate({
+    serviceWorker: navigator.serviceWorker,
+    notify,
+    reload: () => window.location.reload(),
+    onOnline: (handler) => {
+      window.addEventListener('online', handler)
+      return () => window.removeEventListener('online', handler)
+    },
   })
 }
 
@@ -177,8 +144,10 @@ export const AppInitializer: React.FC<AppInitializerProps> = ({ children }) => {
     const isPwaEnabled =
       process.env.NODE_ENV === 'production' || process.env.NEXT_PUBLIC_PWA_DEV === 'true'
 
+    let stopUpdateWatcher: (() => void) | undefined
+
     if (isPwaEnabled && 'serviceWorker' in navigator) {
-      watchForUpdate()
+      stopUpdateWatcher = startUpdateWatcher()
 
       whenIdle(() => {
         navigator.serviceWorker
@@ -200,6 +169,7 @@ export const AppInitializer: React.FC<AppInitializerProps> = ({ children }) => {
       if (unsubscribeUserSnapshot) unsubscribeUserSnapshot()
       if (unsubscribeMessaging) unsubscribeMessaging()
       if (unsubscribeLastRec) unsubscribeLastRec()
+      if (stopUpdateWatcher) stopUpdateWatcher()
     }
   }, [storeUser, clearAuth])
 
