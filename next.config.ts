@@ -1,9 +1,6 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  generateBuildId: async () => {
-    return process.env.GIT_HASH ?? null
-  },
   output: 'export',
   distDir: 'dist',
   images: {

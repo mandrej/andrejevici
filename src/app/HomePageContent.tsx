@@ -44,7 +44,7 @@ export default function HomePage() {
     return yearValues[yearValues.length - 1] || ''
   }, [yearValues])
 
-  const buildVersion = process.env.NEXT_PUBLIC_BUILD || '15.07.2026 18:42'
+  const buildVersion = process.env.NEXT_PUBLIC_BUILD || 'unknown'
 
   const handlePhotographerClick = (nick: string) => {
     searchBy({ nick }, () => {

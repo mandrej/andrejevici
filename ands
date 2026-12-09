@@ -4,13 +4,12 @@ version=`date +%d.%m.%Y\ %H:%M`
 
 function syntax {
   echo $"Usage:"
-  echo $"$0 run    - Run development server"
+  # echo $"$0 run    - Run development server"
   echo $"$0 icons  - Build icons"
   echo $"$0 build  - Build client"
   echo $"$0 deploy - Deploy"
   echo $"$0 indexes - Deploy indexes only"
   echo $"$0 functions - Deploy functions only"
-  # echo $"$0 extensions - Deploy extensions only"
   exit 1
 }
 
@@ -20,10 +19,10 @@ if [ $# -eq 0 ]
 else
   # gcloud config set project $proj_id
   case $1 in
-    run)
-      firebase emulators:start --import ./data --export-on-exit ./data
-      # npm run build:pwa
-      exit ;;
+    # run)
+    #   firebase emulators:start --import=data --export-on-exit=data
+    #   npm run dev:pwa
+    #   exit ;;
     icons)
       npm run icons
       exit ;;
@@ -43,10 +42,6 @@ else
       npm --prefix functionThumb run build
       firebase deploy --only functions
       exit ;;
-    # extensions)
-      # firebase ext:install firebase/storage-resize-images --local
-      # firebase deploy --only extensions
-      # exit ;;
     test)
       npm test test/slug.ts
       exit ;;
