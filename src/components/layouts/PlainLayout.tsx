@@ -59,26 +59,33 @@ export const PlainLayout: React.FC<PlainLayoutProps> = ({ children }) => {
     <div className="flex flex-col md:flex-row min-h-screen bg-light-page dark:bg-dark-page">
       {/* Left half: hero image or empty state */}
       {hasNoPhotos ? (
-        <div className="relative flex flex-col justify-center items-center md:w-1/2 min-h-[50vh] md:min-h-screen overflow-hidden bg-gray-50 dark:bg-gray-800">
-          <div
-            className="absolute inset-0 bg-contain bg-center bg-no-repeat pointer-events-none"
-            style={bgStyle}
-          />
-          <div className="relative z-10 text-center max-w-xs px-6 text-sm text-gray-600 dark:text-gray-300">
-            There are no photos posted yet...
-            <br />
-            To add some you need to sign-in with your Google account. Only authorized users can add,
-            delete or edit photos.
-            {canContribute(user) && (
-              <div className="mt-4">
-                <AppButton to="/add" color="primary" label="Add photos / videos" />
+        <div className="relative md:w-1/2 min-h-[50vh] md:min-h-screen overflow-hidden">
+          <div className="absolute inset-4 md:inset-6 rounded-2xl overflow-hidden shadow-lg bg-gray-50 dark:bg-gray-800">
+            <div
+              className="absolute inset-0 bg-contain bg-center bg-no-repeat pointer-events-none"
+              style={bgStyle}
+            />
+            <div className="relative z-10 flex flex-col justify-center items-center h-full text-center px-6 text-sm text-gray-600 dark:text-gray-300">
+              <div className="max-w-xs">
+                There are no photos posted yet...
+                <br />
+                To add some you need to sign-in with your Google account. Only authorized users can
+                add, delete or edit photos.
               </div>
-            )}
+              {canContribute(user) && (
+                <div className="mt-4">
+                  <AppButton to="/add" color="primary" label="Add photos / videos" />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       ) : (
         <div className="relative md:w-1/2 min-h-[50vh] md:min-h-screen overflow-hidden">
-          <Link href="/list" className="block absolute inset-0">
+          <Link
+            href="/list"
+            className="block absolute inset-4 md:inset-6 rounded-2xl overflow-hidden shadow-lg"
+          >
             <div
               className="absolute inset-0 bg-center bg-no-repeat transition-transform duration-700 hover:scale-105"
               style={bgStyle}
@@ -92,7 +99,7 @@ export const PlainLayout: React.FC<PlainLayoutProps> = ({ children }) => {
               icon="add"
               color="warning"
               round
-              className="absolute bottom-4 right-4 md:bottom-4 md:left-4 md:right-auto p-3!"
+              className="absolute bottom-8 right-8 md:bottom-10 md:left-10 md:right-auto p-3!"
             />
           )}
         </div>
