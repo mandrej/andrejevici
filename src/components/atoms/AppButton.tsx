@@ -17,6 +17,7 @@ interface AppButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   flat?: boolean
   round?: boolean
   disabled?: boolean
+  loading?: boolean
   type?: 'button' | 'submit' | 'reset'
   to?: string | Record<string, unknown>
   href?: string
@@ -68,6 +69,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
   flat = false,
   round = false,
   disabled = false,
+  loading = false,
   type = 'button',
   to,
   href,
@@ -83,7 +85,21 @@ export const AppButton: React.FC<AppButtonProps> = ({
   const shape = round ? 'rounded-full' : 'rounded-lg'
   const sizeCls = sizeMap[size]
   const variant = flat ? c.flat : c.solid
-  const dis = disabled ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
+  const spinner = loading ? (
+    <span
+      role="status"
+      aria-label="Loading"
+      className={`inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin ${
+        label ? 'mr-1.5' : ''
+      }`}
+    />
+  ) : null
+
+  const dis = disabled
+    ? 'opacity-40 cursor-not-allowed pointer-events-none'
+    : loading
+      ? 'cursor-wait pointer-events-none'
+      : 'cursor-pointer'
 
   const classes = `${base} ${shape} ${sizeCls} ${variant} ${dis} ${className}`
 
@@ -93,7 +109,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
 
   const content = (
     <>
-      {iconElement}
+      {spinner || iconElement}
       {label && React.createElement('span', null, label)}
       {children}
     </>
@@ -124,7 +140,14 @@ export const AppButton: React.FC<AppButtonProps> = ({
   }
 
   return (
-    <button type={type} disabled={disabled} onClick={onClick} className={classes} {...props}>
+    <button
+      type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      onClick={onClick}
+      className={classes}
+      {...props}
+    >
       {content}
     </button>
   )

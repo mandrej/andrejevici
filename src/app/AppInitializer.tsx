@@ -95,10 +95,11 @@ export const AppInitializer: React.FC<AppInitializerProps> = ({ children }) => {
                 return
               }
 
-              useUserStore.setState({
+              useUserStore.setState((state) => ({
                 user: { ...data, id: data.id || email },
                 allowPush: data.allowPush,
-              })
+                signingIn: state.signingIn && !data.nick,
+              }))
 
               if (data.allowPush && !useUserStore.getState().token) {
                 void useUserStore.getState().refreshToken()
@@ -106,6 +107,7 @@ export const AppInitializer: React.FC<AppInitializerProps> = ({ children }) => {
             })
           })
           .catch((err) => {
+            useUserStore.setState({ signingIn: false, isFreshLogin: false })
             console.error('Error storing user:', err)
           })
       } else {

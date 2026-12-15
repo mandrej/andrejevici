@@ -5,6 +5,7 @@ export interface AuthSliceState {
   user: MyUserType | null
   isFreshLogin: boolean
   initialized: boolean
+  signingIn: boolean
 }
 
 export interface AuthSliceActions {

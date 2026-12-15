@@ -19,6 +19,7 @@ export default function HomePage() {
 
   // Zustand State selectors
   const user = useUserStore((state) => state.user)
+  const signingIn = useUserStore((state) => state.signingIn)
   const signIn = useUserStore((state) => state.signIn)
 
   const searchBy = useAppStore((state) => state.searchBy)
@@ -66,6 +67,7 @@ export default function HomePage() {
           color="primary"
           onClick={signIn}
           flat={user !== null}
+          loading={signingIn}
           className="mb-4"
         />
 

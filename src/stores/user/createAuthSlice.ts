@@ -31,6 +31,7 @@ export const createAuthSlice: StateCreator<UserStore, [], [], AuthSliceState & A
   user: null,
   isFreshLogin: false,
   initialized: false,
+  signingIn: false,
 
   storeUser: async (user: User) => {
     const email = (user.email || '').trim().toLowerCase()
@@ -79,6 +80,7 @@ export const createAuthSlice: StateCreator<UserStore, [], [], AuthSliceState & A
         askPush,
         isFreshLogin: false,
         initialized: true,
+        signingIn: get().signingIn && !data.nick,
       })
     } else {
       const isFirstUser = (await getDocs(query(userCollection(), limit(1)))).empty
@@ -109,6 +111,7 @@ export const createAuthSlice: StateCreator<UserStore, [], [], AuthSliceState & A
         askPush,
         isFreshLogin: false,
         initialized: true,
+        signingIn: get().signingIn && !newUser.nick,
       })
 
       const { id: _id, ...saveUser } = newUser
@@ -129,13 +132,13 @@ export const createAuthSlice: StateCreator<UserStore, [], [], AuthSliceState & A
       get().clearAuth()
     } else {
       try {
-        set({ isFreshLogin: true })
+        set({ isFreshLogin: true, signingIn: true })
         const result = await signInWithPopup(auth(), provider)
         if (process.env.NODE_ENV === 'development') {
           console.log(`Auth user: ${result.user.email}`)
         }
       } catch (err) {
-        set({ isFreshLogin: false })
+        set({ isFreshLogin: false, signingIn: false })
         notify({
           type: 'negative',
           message: 'An error occurred during sign-in. ' + String(err),
@@ -152,6 +155,7 @@ export const createAuthSlice: StateCreator<UserStore, [], [], AuthSliceState & A
       allowPush: false,
       askPush: false,
       initialized: true,
+      signingIn: false,
     })
   },
 })
