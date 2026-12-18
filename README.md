@@ -141,6 +141,7 @@ The current App Router routes are:
 - `/add` — photo and video upload flow.
 - `/admin` — metadata repair and user administration.
 - `/401` — unauthorized page.
+- `/404` — not-found page.
 - `not-found` — not-found handling.
 
 Anonymous visitors can browse and read. Firebase sign-in creates or loads a `User` document. Contributing requires a signed-in user with a non-empty nickname other than `???` and either `isAuthorized` or `isAdmin`. The `/admin` page additionally requires `isAdmin`; record edits and deletes are limited by the application to the uploader or an admin.

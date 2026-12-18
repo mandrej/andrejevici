@@ -93,6 +93,7 @@ The production result is a static site in `dist/`. Firebase Hosting serves that 
 - `/add` — photo/video upload tabs and metadata flow.
 - `/admin` — repair, metadata, and user administration tabs.
 - `/401` — unauthorized page.
+- `/404` — not-found page.
 - `not-found` — not-found handling.
 
 `src/app/layout.tsx` defines metadata, PWA links, icons, and the root `ClientProviders`. `ClientProviders` wraps the app in `ThemeProvider` from `next-themes`, statically mounts `AppToast` (the Sonner `<Toaster>`), and dynamically imports `AppInitializer` so its client bundle never blocks the shell from rendering. Toasts are mounted in the shell rather than lazily because Sonner only delivers toasts created after its `<Toaster>` mounts, and `AppInitializer` can raise one on its first effects. `AppInitializer` resets UI state, fetches bucket and counter values, observes Firebase Auth, listens to the signed-in user document, defers FCM foreground message setup until the page is idle (via `requestIdleCallback`), and subscribes to the latest record.

@@ -339,7 +339,8 @@ flowchart TD
 | `/add`   | [AddPageContent.tsx](src/app/add/AddPageContent.tsx)                   | `DefaultLayout` | `canContribute()` — otherwise `/401`                              |
 | `/admin` | [AdminPageContent.tsx](src/app/admin/AdminPageContent.tsx)             | `DefaultLayout` | `user.isAdmin` — otherwise `/401`                                 |
 | `/401`   | [UnauthorizedPageContent.tsx](src/app/401/UnauthorizedPageContent.tsx) | `PlainLayout`   | Public — "Insufficient credentials"                               |
-| —        | [NotFoundPageContent.tsx](src/app/NotFoundPageContent.tsx)             | —               | Unknown paths                                                     |
+| `/404`   | [NotFoundPageContent.tsx](src/app/404/NotFoundPageContent.tsx)         | `PlainLayout`   | Public — "Oops. Nothing here..."                                  |
+| —        | [NotFoundPageContent.tsx](src/app/404/NotFoundPageContent.tsx)         | `PlainLayout`   | Unknown paths (`not-found.tsx` fallback)                          |
 
 The sidebar shows Add only for contributors and Admin only for admins. It also mounts
 `ManageSelection` on `/list` and `SendMessage` on `/add` and `/admin`. The toolbar switches on the
@@ -349,7 +350,7 @@ path: `ListToolbar`, `AddToolbar`, `AdminToolbar`.
 
 | Tier                     | Check                        | Unlocks                                                                |
 | ------------------------ | ---------------------------- | ---------------------------------------------------------------------- |
-| Anonymous or any session | —                            | `/`, `/list`, `/401`, reads of `Photo`, `Counter`, `Bucket`            |
+| Anonymous or any session | —                            | `/`, `/list`, `/401`, `/404`, reads of `Photo`, `Counter`, `Bucket`    |
 | Signed in                | `user !== null`              | Own `User` document, FCM token when `allowPush`                        |
 | Contributor              | `canContribute(user)`        | `/add` upload and publish, selection tools, edit/delete own records    |
 | Author or admin          | `isAuthorOrAdmin(user, rec)` | Edit, swap and delete that specific record                             |

@@ -45,6 +45,7 @@ The App Router contains:
 - `/add` — photo and video upload flow; contribution-gated.
 - `/admin` — metadata repair and user administration; admin-gated.
 - `/401` — unauthorized page.
+- `/404` — not-found page.
 - `not-found` — not-found handling.
 
 `src/app/ClientProviders.tsx` wraps the app in `ThemeProvider`, statically mounts `AppToast` (the Sonner `<Toaster>`), and dynamically imports `AppInitializer` so its client bundle never blocks the initial shell. The toast viewport is mounted eagerly because Sonner only delivers toasts created after `<Toaster>` mounts, and `AppInitializer` can raise one from its first effects. `AppInitializer` resets client state, loads counters and bucket totals, observes Firebase authentication and the signed-in `User` document, defers FCM foreground message setup until the page is idle (via `requestIdleCallback` and a dynamic `import('@/messaging')`), subscribes to the latest record, and registers `/sw.js` in production or when PWA development is enabled.
