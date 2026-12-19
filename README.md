@@ -122,7 +122,7 @@ or, without updating the build timestamp:
 npm run build
 ```
 
-The generated site is written to `dist/`. The PWA build script copies the manifest, bundles the custom worker, injects the Workbox precache manifest, writes `dist/sw.js`, and copies the generated worker to `public/sw.js`. Firebase Hosting is configured to serve `dist/` and rewrite unknown routes to `/index.html`.
+The generated site is written to `dist/`. The PWA build script copies the manifest, bundles the custom worker, injects the Workbox precache manifest, writes `dist/sw.js`, and copies the generated worker to `public/sw.js`. Firebase Hosting serves `dist/`; unknown routes fall through to the exported `dist/404.html` page with a 404 status.
 
 Deploy Hosting with:
 

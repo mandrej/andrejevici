@@ -78,7 +78,7 @@ npm run dev:pwa
 }
 ```
 
-The production result is a static site in `dist/`. Firebase Hosting serves that directory and rewrites requests to `/index.html`. Use `./ands build` followed by `./ands deploy` for the configured deployment workflow. `next start` exists as an npm script but is not the normal production serving path for this static export.
+The production result is a static site in `dist/`. Firebase Hosting serves that directory; unknown paths fall through to the exported `dist/404.html` page (served as HTTP 404). Use `./ands build` followed by `./ands deploy` for the configured deployment workflow. `next start` exists as an npm script but is not the normal production serving path for this static export.
 
 `scripts/build-pwa.js` copies `src-pwa/manifest.json` to `public/` and `dist/`, bundles `src-pwa/custom-service-worker.ts` with esbuild, injects a Workbox precache manifest for generated static assets, writes `dist/sw.js`, removes its temporary bundle, and copies the generated worker to `public/sw.js`.
 

@@ -30,7 +30,7 @@ The root package supports Node 18, 20, 22, or 24. Each Cloud Function package re
 
 ## Build and hosting model
 
-`next.config.ts` is configured with `output: 'export'`, `distDir: 'dist'`, unoptimized images, `reactStrictMode: true`, `devIndicators: false`, and a `generateBuildId` that reads `GIT_HASH` from the environment. The build produces a static site in `dist/`. `scripts/build-pwa.js` copies the manifest, bundles `src-pwa/custom-service-worker.ts`, injects the Workbox precache manifest, writes `dist/sw.js`, and copies the worker to `public/sw.js`. `firebase.json` serves `dist/` through Firebase Hosting and rewrites unknown paths to `/index.html`.
+`next.config.ts` is configured with `output: 'export'`, `distDir: 'dist'`, unoptimized images, `reactStrictMode: true`, `devIndicators: false`, and a `generateBuildId` that reads `GIT_HASH` from the environment. The build produces a static site in `dist/`. `scripts/build-pwa.js` copies the manifest, bundles `src-pwa/custom-service-worker.ts`, injects the Workbox precache manifest, writes `dist/sw.js`, and copies the worker to `public/sw.js`. `firebase.json` serves `dist/` through Firebase Hosting; unknown paths fall through to the exported `dist/404.html` page with a 404 status.
 
 The local `src/config.ts` file is ignored by Git and is required by the Firebase client and application helpers. Make sure the project-provided config file exists before running the app or tests; do not commit local config files.
 
